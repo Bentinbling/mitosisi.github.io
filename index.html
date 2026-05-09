@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folioscopio Mitosis – 60 Cuadros</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: #f0eaf8;
+    font-family: 'Nunito', sans-serif;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh; padding: 18px;
+  }
+  .container {
+    background: #fff;
+    border-radius: 22px;
+    padding: 20px 22px 16px;
+    max-width: 830px; width: 100%;
+    display: flex; flex-direction: column; align-items: center; gap: 13px;
+    box-shadow: 0 6px 40px rgba(120,80,200,0.13);
+    border: 1.5px solid #d8c8f0;
+  }
+  h1 { color: #4a2080; font-size: 1.55em; font-weight: 900; letter-spacing: 0.5px; text-align:center; }
+  .subtitle { color: #9878c0; font-size: 0.8em; text-align:center; }
+  .canvas-wrap {
+    border-radius: 16px; overflow: hidden;
+    border: 2.5px solid #c8a8e8;
+    box-shadow: 0 2px 20px rgba(120,80,200,0.15);
+  }
+  canvas#cv { display: block; }
+  .info-bar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+  }
+  .frame-badge {
+    background: #f0eaf8; border: 1.5px solid #c0a0e0; border-radius: 20px;
+    padding: 5px 14px; color: #6040a0; font-weight: 700; font-size: 0.88em;
+  }
+  .phase-name {
+    font-size: 1.1em; font-weight: 900; padding: 5px 18px; border-radius: 10px;
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+  .ph-interfase   { background:#ede8f8; color:#5a30a0; border:1.5px solid #b090e0; }
+  .ph-profase     { background:#e8d8f8; color:#7020c0; border:1.5px solid #c060e8; }
+  .ph-metafase    { background:#d8e8f8; color:#1050a0; border:1.5px solid #6090d8; }
+  .ph-anafase     { background:#f8d8e0; color:#b01040; border:1.5px solid #e06080; }
+  .ph-telofase    { background:#d8f0e8; color:#106040; border:1.5px solid #50c090; }
+  .ph-citocinesis { background:#f8f0d8; color:#806010; border:1.5px solid #d0a040; }
+  .sub-label { color: #9878b8; font-size: 0.8em; font-style: italic; text-align:center; }
+  .controls { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; align-items:center; }
+  .controls button {
+    background: #f0eaf8; border: 1.5px solid #c0a0e0; border-radius: 10px;
+    padding: 8px 14px; cursor: pointer; font-weight: 700; color: #5a30a0;
+    font-family: 'Nunito', sans-serif; font-size: 0.9em; transition: 0.15s;
+  }
+  .controls button:hover { background: #e0d0f0; }
+  .controls button.active { background: #8040d0; color: #fff; border-color: #6020b0; }
+  .speed-row { display:flex; align-items:center; gap:6px; color:#9878b8; font-size:0.82em; }
+  .speed-row input { width:70px; accent-color:#8040d0; }
+  .mini-wrap {
+    width:100%; background:#f8f4ff; border-radius:12px; border:1.5px solid #d8c8f0; padding:6px 4px;
+    overflow-x:auto;
+  }
+  canvas#mini { display:block; margin:0 auto; cursor:pointer; }
+  .legend { display:flex; gap:10px; flex-wrap:wrap; font-size:0.74em; color:#7868a0; justify-content:center; }
+  .legend span { display:flex; align-items:center; gap:5px; }
+  .dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div>
+    <h1>🔬 FOLIOSCOPIO DE LA MITOSIS</h1>
+    <p class="subtitle">60 cuadros · Animación fluida · Estilo científico</p>
+  </div>
+  <div class="canvas-wrap">
+    <canvas id="cv" width="760" height="500"></canvas>
+  </div>
+  <div class="info-bar">
+    <span class="frame-badge">Cuadro <strong id="fnum">1</strong> / 60</span>
+    <span id="phLabel" class="phase-name ph-interfase">INTERFASE</span>
+  </div>
+  <div class="sub-label" id="subLabel">ADN en cromatina: hilos entrelazados dentro del núcleo</div>
+  <div class="controls">
+    <button id="bFirst">⏮</button>
+    <button id="bPrev">◀</button>
+    <button id="bPlay">▶ Reproducir</button>
+    <button id="bNext">▶</button>
+    <button id="bLast">⏭</button>
+    <span style="color:#c8b8e8;">|</span>
+    <div class="speed-row">
+      <span>Velocidad:</span>
+      <input type="range" id="spd" min="1" max="20" value="7">
+      <span id="spdLbl">x1.0</span>
+    </div>
+  </div>
+  <div class="mini-wrap">
+    <canvas id="mini" width="752" height="94"></canvas>
+  </div>
+  <div class="legend">
+    <span><span class="dot" style="background:#d42050"></span>Cromosomas rojos</span>
+    <span><span class="dot" style="background:#2848c8"></span>Cromosomas azules</span>
+    <span><span class="dot" style="background:#f0d040"></span>Centriolos</span>
+    <span><span class="dot" style="background:#30d8c8"></span>Centrómero</span>
+    <span><span class="dot" style="background:rgba(240,210,80,0.7)"></span>Huso mitótico</span>
+    <span><span class="dot" style="background:#5828a0"></span>Nucléolo</span>
+    <span><span class="dot" style="background:#c07818"></span>Surco de división</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  const cv   = document.getElementById('cv');
+  const ctx  = cv.getContext('2d');
+  const mn   = document.getElementById('mini');
+  const mctx = mn.getContext('2d');
+  const W=760, H=500, CX=W/2, CY=H/2+8;
+  const TOTAL=60;
+
+  let frame=0, playing=false, spd=7, lastT=0, animId=null;
+
+  const PHASES = [
+    { name:'INTERFASE',   sub:'ADN en cromatina: hilos entrelazados rojo y azul dentro del núcleo',   start:0,  end:8,  cls:'ph-interfase' },
+    { name:'PROFASE',     sub:'Los hilos se condensan → cromosomas X aparecen. Centriolos se separan a los lados', start:9, end:22, cls:'ph-profase' },
+    { name:'METAFASE',    sub:'Cromosomas alineados en columna en la placa ecuatorial central',        start:23, end:33, cls:'ph-metafase' },
+    { name:'ANAFASE',     sub:'Centriolos jalan: cromátidas V se separan hacia izquierda y derecha',  start:34, end:47, cls:'ph-anafase' },
+    { name:'TELOFASE',    sub:'Nuevos núcleos se forman en cada mitad de la célula',                  start:48, end:54, cls:'ph-telofase' },
+    { name:'CITOCINESIS', sub:'Surco de escisión divide el citoplasma → 2 células hijas idénticas',  start:55, end:59, cls:'ph-citocinesis' }
+  ];
+
+  function getPhase(f) {
+    for (const p of PHASES) if (f>=p.start&&f<=p.end) {
+      const prog=(p.end===p.start)?1:(f-p.start)/(p.end-p.start);
+      return {...p, prog:Math.min(1,Math.max(0,prog))};
+    }
+    return {...PHASES[0], prog:0};
+  }
+
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const ss=(lo,hi,v)=>{const t=clamp((v-lo)/(hi-lo),0,1);return t*t*(3-2*t);};
+  const eio=t=>t<.5?2*t*t:-1+(4-2*t)*t;
+
+  // Seeded RNG for stable chromatin
+  function mkRng(seed){ let s=seed; return ()=>{s=(s*9301+49297)%233280;return s/233280;}; }
+
+  // ── CELL MEMBRANE ──────────────────────────────────────────────────
+  function drawCell(t) {
+    const squeeze  = ss(0.88,1.0,t);
+    const elongY   = 1 + ss(0.55,0.76,t)*0.18;
+    const elongX   = 1 - ss(0.55,0.76,t)*0.07;
+
+    if (squeeze < 0.95) {
+      const pX = 200*elongX*(1-squeeze*0.5);
+      const pY = 162*elongY*(1+squeeze*0.1);
+      ctx.beginPath();
+      ctx.ellipse(CX,CY,pX,pY,0,0,Math.PI*2);
+      ctx.fillStyle='rgba(180,148,228,0.22)'; ctx.fill();
+      ctx.strokeStyle='#b090d8'; ctx.lineWidth=3; ctx.stroke();
+
+      // Surco de división (vertical, en el centro)
+      if (squeeze>0.06) {
+        const d=squeeze*pX*0.95;
+        ctx.save();
+        ctx.strokeStyle='#c07818';
+        ctx.lineWidth=2+squeeze*5;
+        ctx.beginPath();
+        ctx.moveTo(CX-d*0.55, CY-16);
+        ctx.bezierCurveTo(CX-d*0.18,CY-4,CX-d*0.04,CY,CX-d*0.02,CY+16);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(CX+d*0.55, CY-16);
+        ctx.bezierCurveTo(CX+d*0.18,CY-4,CX+d*0.04,CY,CX+d*0.02,CY+16);
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      const sep=(squeeze-0.95)/0.05*55;
+      const cr=118, cry=95;
+      ctx.beginPath(); ctx.ellipse(CX-cr*0.55-sep,CY,cr,cry,0,0,Math.PI*2);
+      ctx.fillStyle='rgba(180,148,228,0.22)'; ctx.fill();
+      ctx.strokeStyle='#b090d8'; ctx.lineWidth=3; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(CX+cr*0.55+sep,CY,cr,cry,0,0,Math.PI*2);
+      ctx.fillStyle='rgba(180,148,228,0.22)'; ctx.fill();
+      ctx.strokeStyle='#b090d8'; ctx.lineWidth=3; ctx.stroke();
+    }
+  }
+
+  // ── NUCLEAR ENVELOPE ───────────────────────────────────────────────
+  function drawNucleus(t) {
+    const fadeOut = ss(0.13,0.34,t);
+    const fadeIn  = ss(0.78,0.93,t);
+    const alpha   = fadeIn>0.01 ? fadeIn : (1-fadeOut);
+    if (alpha<0.02) return;
+    const dashed  = fadeOut>0.55 && fadeIn<0.05;
+
+    if (t>0.78) {
+      const sep=lerp(0,130,ss(0.78,0.94,t));
+      for (const sx of [-1,1]) {
+        ctx.save(); ctx.globalAlpha=alpha;
+        ctx.beginPath(); ctx.ellipse(CX+sx*sep*0.5,CY,78,60,0,0,Math.PI*2);
+        ctx.fillStyle='rgba(130,90,200,0.2)'; ctx.fill();
+        ctx.setLineDash([8,6]);
+        ctx.strokeStyle='#d8d0ff'; ctx.lineWidth=2.2; ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+      }
+    } else {
+      ctx.save(); ctx.globalAlpha=alpha;
+      ctx.beginPath(); ctx.ellipse(CX,CY,138,106,0,0,Math.PI*2);
+      ctx.fillStyle='rgba(130,90,200,0.17)'; ctx.fill();
+      if (dashed) ctx.setLineDash([10,7]);
+      ctx.strokeStyle='#ddd8ff'; ctx.lineWidth=2.5; ctx.stroke(); ctx.setLineDash([]);
+      if (!dashed) for(let i=0;i<14;i++){
+        const a=(i/14)*Math.PI*2;
+        ctx.beginPath(); ctx.arc(CX+Math.cos(a)*137,CY+Math.sin(a)*105,2.8,0,Math.PI*2);
+        ctx.fillStyle='rgba(200,180,255,0.55)'; ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // ── NUCLEOLUS ──────────────────────────────────────────────────────
+  function drawNucleolus(t) {
+    const a = t<0.13 ? 1-ss(0.09,0.13,t) : t>0.80 ? ss(0.80,0.90,t) : 0;
+    if (a<0.02) return;
+    ctx.save(); ctx.globalAlpha=a;
+    if (t>0.80) {
+      for (const sx of [-1,1]) {
+        ctx.beginPath(); ctx.arc(CX+sx*45,CY+22,15,0,Math.PI*2);
+        ctx.fillStyle='#5828a0'; ctx.fill();
+      }
+    } else {
+      ctx.beginPath(); ctx.arc(CX+10,CY+28,19,0,Math.PI*2);
+      ctx.fillStyle='#5828a0'; ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ── CHROMATIN THREADS ──────────────────────────────────────────────
+  function drawChromatin(alpha, cx, cy, rx, ry) {
+    if (alpha<0.02) return;
+    ctx.save(); ctx.globalAlpha=alpha;
+    const r=mkRng(99);
+    for (let ti=0; ti<26; ti++) {
+      const isRed=ti<11;
+      ctx.beginPath();
+      let px=cx+(r()-0.5)*rx*1.5, py=cy+(r()-0.5)*ry*1.5;
+      px=clamp(px,cx-rx*0.94,cx+rx*0.94);
+      py=clamp(py,cy-ry*0.94,cy+ry*0.94);
+      ctx.moveTo(px,py);
+      const steps=10+Math.floor(r()*12);
+      for (let s=0;s<steps;s++) {
+        const ang=r()*Math.PI*2, dist=11+r()*19;
+        let nx=clamp(px+Math.cos(ang)*dist,cx-rx*0.93,cx+rx*0.93);
+        let ny=clamp(py+Math.sin(ang)*dist,cy-ry*0.93,cy+ry*0.93);
+        const mx=(px+nx)/2+(r()-0.5)*14, my=(py+ny)/2+(r()-0.5)*14;
+        ctx.quadraticCurveTo(mx,my,nx,ny);
+        px=nx; py=ny;
+      }
+      ctx.strokeStyle=isRed?'#d42050':'#2848c8';
+      ctx.lineWidth=1.6; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ── CENTRIOLE ──────────────────────────────────────────────────────
+  function drawCentriole(x, y, rayAlpha) {
+    if (rayAlpha>0.04) {
+      ctx.save(); ctx.globalAlpha=rayAlpha;
+      for (let i=0;i<20;i++) {
+        const a=(i/20)*Math.PI*2;
+        const len=30+(i%3)*12;
+        ctx.beginPath();
+        ctx.moveTo(x+Math.cos(a)*11,y+Math.sin(a)*11);
+        ctx.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);
+        ctx.strokeStyle='rgba(240,210,60,0.38)'; ctx.lineWidth=1.3; ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2);
+    ctx.fillStyle='#f0d040'; ctx.fill();
+    ctx.strokeStyle='#a08010'; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle='#fff8c0'; ctx.fill();
+  }
+
+  // ── SPINDLE FIBERS (horizontal, side to side) ─────────────────────
+  function drawSpindle(lx, rx, alpha) {
+    if (alpha<0.02) return;
+    ctx.save(); ctx.globalAlpha=alpha;
+    const yOffsets=[-96,-68,-40,-14,0,14,40,68,96];
+    for (const oy of yOffsets) {
+      const g=ctx.createLinearGradient(lx,CY,rx,CY);
+      g.addColorStop(0,'rgba(240,210,80,0.85)');
+      g.addColorStop(0.5,'rgba(240,210,80,0.22)');
+      g.addColorStop(1,'rgba(240,210,80,0.85)');
+      ctx.beginPath();
+      ctx.moveTo(lx,CY);
+      ctx.bezierCurveTo(lx+(rx-lx)*0.28,CY+oy*1.35,lx+(rx-lx)*0.72,CY+oy*1.35,rx,CY);
+      ctx.strokeStyle=g; ctx.lineWidth=1.1; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ── CHROMOSOME X shape ────────────────────────────────────────────
+  function drawChromosomeX(x, y, s, color) {
+    ctx.save(); ctx.translate(x,y);
+    const arm=27*s, w=8.5*s;
+    const dk=shadeHex(color,-45);
+    // 4 arms
+    const armDefs=[
+      [[-w*.3,-3*s],[-arm*.65,-arm*.9],[-arm*.45,-arm*1.02],[-w*.1,-3*s]],
+      [[ w*.3,-3*s],[ arm*.65,-arm*.9],[ arm*.45,-arm*1.02],[ w*.1,-3*s]],
+      [[-w*.3, 3*s],[-arm*.65, arm*.9],[-arm*.45, arm*1.02],[-w*.1, 3*s]],
+      [[ w*.3, 3*s],[ arm*.65, arm*.9],[ arm*.45, arm*1.02],[ w*.1, 3*s]],
+    ];
+    for (const [p0,p1,p2,p3] of armDefs) {
+      ctx.beginPath(); ctx.moveTo(...p0);
+      ctx.bezierCurveTo(p0[0]+(p1[0]-p0[0])*.4,p0[1]+(p1[1]-p0[1])*.3,p1[0],p1[1],...p1);
+      ctx.bezierCurveTo(p1[0]+(p2[0]-p1[0])*.5,p1[1]+(p2[1]-p1[1])*.5,p2[0],p2[1],...p2);
+      ctx.bezierCurveTo(p2[0]+(p3[0]-p2[0])*.5,p2[1]+(p3[1]-p2[1])*.7,p3[0],p3[1],...p3);
+      ctx.closePath();
+      ctx.fillStyle=color; ctx.fill();
+      ctx.strokeStyle=dk; ctx.lineWidth=1.2*s; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(0,0,5.5*s,0,Math.PI*2);
+    ctx.fillStyle='#30d8c8'; ctx.fill();
+    ctx.restore();
+  }
+
+  // ── CHROMATID V shape (pointing left or right) ────────────────────
+  function drawChromatidV(x, y, s, color, dir) {
+    // dir: -1=left, +1=right
+    ctx.save(); ctx.translate(x,y);
+    const al=25*s, aw=8*s;
+    const dk=shadeHex(color,-45);
+    // Two arms meeting at pointed tip toward dir side
+    for (const sign of [-1,1]) {
+      ctx.beginPath();
+      ctx.moveTo(dir*al*.82,0);
+      ctx.bezierCurveTo(dir*al*.45,sign*aw*.35,dir*aw*.5,sign*al*.55,0,sign*al*.9);
+      ctx.bezierCurveTo(dir*aw*.6,sign*al*1.02,dir*al*.55,sign*al*.6,dir*al*.82,0);
+      ctx.closePath();
+      ctx.fillStyle=color; ctx.fill();
+      ctx.strokeStyle=dk; ctx.lineWidth=1.2*s; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(dir*al*.82,0,4.5*s,0,Math.PI*2);
+    ctx.fillStyle='#30d8c8'; ctx.fill();
+    ctx.restore();
+  }
+
+  // ── CONDENSING BLOB ───────────────────────────────────────────────
+  function drawBlob(x, y, s, color) {
+    ctx.save(); ctx.translate(x,y);
+    ctx.beginPath(); ctx.ellipse(0,0,14*s,20*s,0,0,Math.PI*2);
+    ctx.fillStyle=color; ctx.fill();
+    ctx.strokeStyle=shadeHex(color,-45); ctx.lineWidth=1.4*s; ctx.stroke();
+    ctx.restore();
+  }
+
+  function shadeHex(hex,amt){
+    const n=parseInt(hex.replace('#',''),16);
+    return `rgb(${clamp((n>>16)+amt,0,255)},${clamp(((n>>8)&255)+amt,0,255)},${clamp((n&255)+amt,0,255)})`;
+  }
+
+  // ── CHROMOSOME POSITIONS ──────────────────────────────────────────
+  // Profase: scattered inside nucleus
+  const PROF=[
+    {x:CX-58,y:CY-50},{x:CX+52,y:CY-43},
+    {x:CX-42,y:CY+42},{x:CX+54,y:CY+50}
+  ];
+  // Metafase: vertical column at center plate
+  const META=[
+    {x:CX,y:CY-72},{x:CX,y:CY-24},
+    {x:CX,y:CY+24},{x:CX,y:CY+72}
+  ];
+  // Colors: alternating red-blue
+  const COLORS=['#d42050','#2848c8','#d42050','#2848c8'];
+
+  // ── MAIN DRAW ─────────────────────────────────────────────────────
+  function drawFrame(f) {
+    ctx.clearRect(0,0,W,H);
+    // Light lavender background
+    const bg=ctx.createRadialGradient(CX,CY,30,CX,CY,340);
+    bg.addColorStop(0,'#fdfaff'); bg.addColorStop(1,'#ece4f8');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+    const t=f/(TOTAL-1);
+
+    // ── Centriole positions ──
+    // Start: two together at top (interfase style, like reference image)
+    // Spread: move to left/right sides during profase
+    const cSpread = ss(0.12,0.40,t);
+    const cStartX = CX, cStartY = CY-115;
+    const cSideX  = 245;  // how far left/right from center
+    const cLX = lerp(cStartX-13, CX-cSideX, eio(cSpread));
+    const cRX = lerp(cStartX+13, CX+cSideX, eio(cSpread));
+    const cY  = lerp(cStartY,    CY,          eio(cSpread));
+
+    const spindleA = ss(0.28,0.40,t) * (1-ss(0.76,0.86,t));
+    const chrCondense = ss(0.13,0.30,t);
+    const chrToMeta   = ss(0.32,0.46,t);
+    const chrToAna    = ss(0.57,0.76,t);
+    const cellSqueeze = ss(0.88,1.0,t);
+
+    // ── Draw order ──
+    drawCell(t);
+    drawSpindle(cLX+12, cRX-12, spindleA);
+    drawNucleus(t);
+    drawNucleolus(t);
+
+    // Chromatin threads
+    const chromatinA = t<0.12 ? 1 :
+                       t<0.26 ? 1-ss(0.12,0.26,t) :
+                       t>0.82 ? ss(0.82,0.95,t) : 0;
+    if (chromatinA>0.02) {
+      if (t<0.3) {
+        drawChromatin(chromatinA, CX, CY, 122, 93);
+      } else if (t>0.82) {
+        const sep=lerp(0,65,ss(0.78,0.94,t));
+        drawChromatin(ss(0.82,0.95,t)*0.75, CX-sep, CY, 70, 53);
+        drawChromatin(ss(0.82,0.95,t)*0.75, CX+sep, CY, 70, 53);
+      }
+    }
+
+    // Chromosomes
+    if (t>=0.12 && t<0.82) {
+      for (let i=0;i<4;i++) {
+        const col=COLORS[i];
+        const pp=PROF[i], mp=META[i];
+
+        if (t<0.33) {
+          // Profase: blobs condensing into X
+          const cx2=lerp(CX+(pp.x-CX)*0.4, pp.x, 1-chrCondense*0.5);
+          const cy2=lerp(CY+(pp.y-CY)*0.4, pp.y, 1-chrCondense*0.5);
+          if (chrCondense<0.5) drawBlob(cx2,cy2,lerp(0.6,1.0,chrCondense),col);
+          else drawChromosomeX(cx2,cy2,lerp(0.75,1.0,chrCondense),col);
+
+        } else if (t<0.57) {
+          // Move scattered → vertical column
+          const cx2=lerp(pp.x,mp.x,eio(chrToMeta));
+          const cy2=lerp(pp.y,mp.y,eio(chrToMeta));
+          drawChromosomeX(cx2,cy2,1.0,col);
+
+          // Equatorial plate (dashed vertical line)
+          if (chrToMeta>0.55) {
+            ctx.save(); ctx.globalAlpha=(chrToMeta-0.55)/0.45;
+            ctx.beginPath(); ctx.moveTo(CX,CY-108); ctx.lineTo(CX,CY+108);
+            ctx.strokeStyle='rgba(60,40,140,0.3)'; ctx.lineWidth=1.2;
+            ctx.setLineDash([5,6]); ctx.stroke(); ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          // Kinetochore fibers
+          if (spindleA>0.2 && chrToMeta>0.5) {
+            ctx.save(); ctx.globalAlpha=spindleA*0.6;
+            ctx.strokeStyle='rgba(240,200,60,0.7)'; ctx.lineWidth=1;
+            ctx.setLineDash([4,5]);
+            ctx.beginPath(); ctx.moveTo(cLX,cY); ctx.lineTo(cx2,cy2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cRX,cY); ctx.lineTo(cx2,cy2); ctx.stroke();
+            ctx.setLineDash([]); ctx.restore();
+          }
+
+        } else {
+          // Anafase: split toward LEFT and RIGHT poles
+          const leftX  = CX - cSideX + 65;
+          const rightX = CX + cSideX - 65;
+          const lx2 = lerp(mp.x, leftX,  eio(chrToAna));
+          const ly2 = lerp(mp.y, mp.y,    chrToAna*0.1); // slight vertical bunching
+          const rx2 = lerp(mp.x, rightX,  eio(chrToAna));
+          const ry2 = lerp(mp.y, mp.y,    chrToAna*0.1);
+
+          // Pulling fiber
+          const fa=Math.max(0,1-chrToAna*1.6);
+          if (fa>0.02) {
+            ctx.save(); ctx.globalAlpha=fa*0.65;
+            ctx.strokeStyle='rgba(240,200,60,0.8)'; ctx.lineWidth=1;
+            ctx.setLineDash([4,5]);
+            ctx.beginPath(); ctx.moveTo(cLX,cY); ctx.lineTo(lx2,ly2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cRX,cY); ctx.lineTo(rx2,ry2); ctx.stroke();
+            ctx.setLineDash([]); ctx.restore();
+          }
+
+          drawChromatidV(lx2, ly2, 0.88, col, -1);  // pointing left
+          drawChromatidV(rx2, ry2, 0.88, col, +1);  // pointing right
+        }
+      }
+    }
+
+    // Centrioles
+    if (cellSqueeze<0.96) {
+      drawCentriole(cLX, cY, ss(0.24,0.38,t));
+      drawCentriole(cRX, cY, ss(0.24,0.38,t));
+    } else {
+      const sep=(cellSqueeze-0.96)/0.04*60;
+      drawCentriole(CX-118-sep, CY, 0.25);
+      drawCentriole(CX+118+sep, CY, 0.25);
+    }
+
+    // On-canvas label
+    ctx.save();
+    ctx.font='bold 16px Nunito,sans-serif'; ctx.fillStyle='#5030a0'; ctx.textAlign='left';
+    ctx.fillText(getPhase(f).name, 16, 32);
+    ctx.font='10px sans-serif'; ctx.fillStyle='#b0a0d0'; ctx.textAlign='right';
+    ctx.fillText(`${f+1}/60`, W-12, H-8);
+    ctx.restore();
+  }
+
+  // ── MINI FILMSTRIP ────────────────────────────────────────────────
+  const PH_COLOR={INTERFASE:'#c8b8f0',PROFASE:'#b088e8',METAFASE:'#88a8e8',ANAFASE:'#e888a8',TELOFASE:'#88d8a8',CITOCINESIS:'#e8d088'};
+  function drawMini(active) {
+    mctx.clearRect(0,0,752,94); mctx.fillStyle='#f8f4ff'; mctx.fillRect(0,0,752,94);
+    const cw=10,ch=58,gap=2,sy=14;
+    for (let f=0;f<TOTAL;f++){
+      const ph=getPhase(f), x=gap+f*(cw+gap);
+      mctx.fillStyle=PH_COLOR[ph.name]||'#c8b8f0'; mctx.globalAlpha=0.48;
+      mctx.fillRect(x,sy,cw,ch); mctx.globalAlpha=1;
+      mctx.strokeStyle=f===active?'#c02060':'#c8b8d8';
+      mctx.lineWidth=f===active?2:0.5; mctx.strokeRect(x,sy,cw,ch);
+      mctx.beginPath(); mctx.arc(x+cw/2,sy+ch/2,3.5,0,Math.PI*2);
+      mctx.fillStyle='rgba(130,80,200,0.5)'; mctx.fill();
+    }
+    for (const p of PHASES){
+      const x=gap+p.start*(cw+gap), w=(p.end-p.start+1)*(cw+gap);
+      const short={INTERFASE:'INT',PROFASE:'PRO',METAFASE:'MET',ANAFASE:'ANA',TELOFASE:'TEL',CITOCINESIS:'CIT'};
+      mctx.fillStyle='#7050a0'; mctx.font='bold 7px sans-serif'; mctx.textAlign='center';
+      mctx.fillText(short[p.name],x+w/2,sy-2);
+    }
+    for(let f=0;f<TOTAL;f++) if((f+1)%5===0){
+      const x=gap+f*(cw+gap)+cw/2;
+      mctx.fillStyle='#9080b8'; mctx.font='7px sans-serif'; mctx.textAlign='center';
+      mctx.fillText(f+1,x,sy+ch+10);
+    }
+  }
+
+  // ── UI ────────────────────────────────────────────────────────────
+  function updateUI(){
+    const ph=getPhase(frame);
+    document.getElementById('fnum').textContent=frame+1;
+    const l=document.getElementById('phLabel');
+    l.textContent=ph.name; l.className='phase-name '+ph.cls;
+    document.getElementById('subLabel').textContent=ph.sub;
+  }
+  function render(){ drawFrame(frame); drawMini(frame); updateUI(); }
+  function goTo(f){ frame=clamp(f,0,TOTAL-1); render(); }
+  function next(){ goTo(frame+1>=TOTAL?0:frame+1); }
+  function prev(){ goTo(frame-1<0?TOTAL-1:frame-1); }
+
+  function startPlay(){
+    if(playing)return; playing=true; lastT=0;
+    document.getElementById('bPlay').textContent='⏸ Pausar';
+    document.getElementById('bPlay').classList.add('active');
+    animId=requestAnimationFrame(tick);
+  }
+  function stopPlay(){
+    playing=false; if(animId)cancelAnimationFrame(animId);
+    document.getElementById('bPlay').textContent='▶ Reproducir';
+    document.getElementById('bPlay').classList.remove('active');
+  }
+  function toggle(){ playing?stopPlay():startPlay(); }
+  function tick(ts){
+    if(!playing)return;
+    if(!lastT)lastT=ts;
+    if(ts-lastT>=115*(7/spd)){lastT=ts;next();}
+    animId=requestAnimationFrame(tick);
+  }
+
+  document.getElementById('bPrev').onclick =()=>{stopPlay();prev();};
+  document.getElementById('bNext').onclick =()=>{stopPlay();next();};
+  document.getElementById('bFirst').onclick=()=>{stopPlay();goTo(0);};
+  document.getElementById('bLast').onclick =()=>{stopPlay();goTo(TOTAL-1);};
+  document.getElementById('bPlay').onclick =toggle;
+  document.getElementById('spd').oninput=function(){
+    spd=parseInt(this.value);
+    document.getElementById('spdLbl').textContent='x'+(spd/7).toFixed(1);
+  };
+  mn.onclick=e=>{
+    const rect=mn.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(752/rect.width);
+    const f=Math.floor(mx/12);
+    if(f>=0&&f<TOTAL){stopPlay();goTo(f);}
+  };
+  document.onkeydown=e=>{
+    if(e.key==='ArrowRight'){e.preventDefault();stopPlay();next();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();stopPlay();prev();}
+    else if(e.key===' '){e.preventDefault();toggle();}
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
